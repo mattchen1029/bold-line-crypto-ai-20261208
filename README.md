@@ -19,3 +19,8 @@ python3 main.py
 ```
 
 Writes one line (175 characters) to `/output/entry.txt`.
+
+Flags: `--output <path>` writes to a different file, and `--print` prints
+the prediction to stdout instead of writing a file. Both runs validate
+the line first (one line, ≤200 characters, contains 2027, agent,
+$1 billion, crypto) and fail loudly if any check fails.
