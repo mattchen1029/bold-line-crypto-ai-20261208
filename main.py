@@ -9,6 +9,7 @@ The line is deliberately one sentence, no lists, no hedges, no
 alternatives -- exactly what the judge brief rewards.
 """
 
+import argparse
 import os
 
 # The prediction. Kept as one sharp statement: a concrete mechanism
@@ -24,9 +25,14 @@ PREDICTION = (
 OUTPUT_PATH = "/output/entry.txt"
 MAX_CHARS = 200
 
+# Elements the graded line must contain: the year, the agent mechanism,
+# and the scale of the claim. If any disappears in a future edit the
+# entry is broken, so fail loudly instead of writing a bad line.
+REQUIRED_ELEMENTS = ("2027", "agent", "$1 billion", "crypto")
 
-def main():
-    line = PREDICTION.strip()
+
+def check_prediction(line):
+    """Validate the line against every judge gate before it is emitted."""
     if not line:
         raise SystemExit("prediction is empty")
     if len(line) > MAX_CHARS:
@@ -36,10 +42,38 @@ def main():
         )
     if len(line.splitlines()) != 1:
         raise SystemExit("prediction must be exactly one line")
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+    for element in REQUIRED_ELEMENTS:
+        if element.lower() not in line.lower():
+            raise SystemExit(
+                "prediction is missing required element: %r" % element
+            )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Write the one-bold-line 2027 crypto/AI prediction."
+    )
+    parser.add_argument(
+        "--output",
+        default=OUTPUT_PATH,
+        help="where to write the prediction (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--print",
+        action="store_true",
+        help="print the prediction to stdout instead of writing a file",
+    )
+    args = parser.parse_args()
+
+    line = PREDICTION.strip()
+    check_prediction(line)
+    if args.print:
+        print(line)
+        return
+    os.makedirs(os.path.dirname(args.output), exist_ok=True)
+    with open(args.output, "w", encoding="utf-8") as f:
         f.write(line + "\n")
-    print("wrote %d characters to %s" % (len(line), OUTPUT_PATH))
+    print("wrote %d characters to %s" % (len(line), args.output))
 
 
 if __name__ == "__main__":
